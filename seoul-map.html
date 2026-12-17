@@ -10,7 +10,16 @@
 *,button,a{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M16%202%202%2015h4v15h8v-9h4v9h8V15h4L23%208.5V4h-4v1z%27%20fill%3D%27%23000%27/%3E%3C/svg%3E") 16 2,auto!important}
 html,body{height:100%}
 body{background:var(--paper);color:var(--ink);font-family:Pretendard,sans-serif;word-break:keep-all}
-.app{display:grid;grid-template-columns:380px minmax(0,1fr);height:100%}
+.app{display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100% - 46px)}
+#ticker{height:46px;background:var(--ink);color:#fff;display:flex;align-items:center;overflow:hidden;border-bottom:2px solid var(--ink)}
+#track{flex:1;min-width:0;overflow:hidden}
+#run{display:flex;width:max-content;animation:run 70s linear infinite}
+#track:hover #run,#track:focus-within #run{animation-play-state:paused}
+#run button{border:0;white-space:nowrap;padding:8px 22px;font-size:14px;color:#fff;background:transparent}
+#run button em{font-style:normal;background:var(--pink);color:#000;font-weight:900;margin-right:10px;padding:1px 7px}
+#run button small{color:#aaa;margin-left:8px}
+@keyframes run{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#run{animation:none}#track{overflow-x:auto}#run .dup{display:none}}
 aside{border-right:2px solid var(--ink);padding:20px max(20px,env(safe-area-inset-left,0px));overflow-y:auto;display:flex;flex-direction:column;gap:16px;background:var(--paper)}
 h1{margin:0;flex:none;display:flex;gap:6px;align-items:flex-start;font-weight:900;border-bottom:8px solid var(--ink);padding-bottom:14px}
 h1 .v{writing-mode:vertical-rl;font-size:30px;line-height:30px;height:max-content;letter-spacing:.04em;margin-top:6px}
@@ -82,6 +91,7 @@ li:first-child button i::before{background:var(--hot)}
 #refs{margin-top:auto;border-top:2px solid var(--ink);padding-top:10px;font-size:11px;line-height:1.7;color:var(--mute)}#refs b{color:var(--ink);display:block}#refs p{line-height:1.7;margin-top:4px}
 </style>
 <div id="load" role="status"><div><b>도장 찍기 전에,<br><em>지도부터.</em></b><span aria-hidden="true"><i></i><i></i><i></i><i></i></span><small>서울 임대차 위험 지도를 불러오는 중</small></div></div>
+<div id="ticker"><div id="track"><div id="run"></div></div></div>
 <div class="app">
 <aside>
 <h1 aria-label="서울 임대차 위험 지도"><span class="v">SEOUL</span><span class="k"><span>임대차</span><em>위험 지도</em></span></h1>
@@ -291,10 +301,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
 addEventListener("scroll",hide,true);
 cv.addEventListener("click",e=>{const[t]=pick(e);if(isMap()){sel=t&&sel!==t.g?t.g:null;upd()}else if(view==="dispute"&&t){cat=t.j;upd()}else if(view==="fraud"&&t&&t.j!=null){fi=t.j;upd()}});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
- if(d.v){view=d.v;sel=null;open=null;try{history.replaceState(null,"","#"+view)}catch(_){}}else if(d.m)metric=d.m;else if(d.pin){$("#pop").hidden=true;open=+d.pin;news=true;panelNews();pins();return}else if(b.dataset.close!=null){open=null;pins();return}else if(b.id==="news"){news=!news;open=null}else if(d.s){sub=d.s;fi=0}else if(d.fi)fi=+d.fi;else if(d.gu)sel=+d.gu;else if(d.cat)cat=+d.cat;else if(b.id==="back")sel=null;else return;upd()});
+ if(d.hot){const[v,j]=d.hot.split(":");view=v;sel=null;open=+j;news=true}else if(d.v){view=d.v;sel=null;open=null;try{history.replaceState(null,"","#"+view)}catch(_){}}else if(d.m)metric=d.m;else if(d.pin){$("#pop").hidden=true;open=+d.pin;news=true;panelNews();pins();return}else if(b.dataset.close!=null){open=null;pins();return}else if(b.id==="news"){news=!news;open=null}else if(d.s){sub=d.s;fi=0}else if(d.fi)fi=+d.fi;else if(d.gu)sel=+d.gu;else if(d.cat)cat=+d.cat;else if(b.id==="back")sel=null;else return;upd()});
 const retheme=()=>{colors();redraw()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",retheme);
 new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+const HOT=[...NEWS.map((n,j)=>[n,"map",j]),...NAT.map((n,j)=>[n,"nation",j])].filter(h=>h[0].tag.startsWith("전세사기"));
+$("#run").innerHTML=[0,1].map(c=>HOT.map(([n,v,j])=>`<button data-hot="${v}:${j}"${c?' class="dup" tabindex="-1" aria-hidden="true"':""}><em>${n.gu}</em>${n.t}<small>${n.date}</small></button>`).join("")).join("");
 colors();panel();new ResizeObserver(size).observe(cv);size();
 document.fonts&&document.fonts.ready.then(redraw);
 $("#refs").innerHTML=`<b>데이터 출처</b><p>전세사기 피해 결정: ${src(SEOULDATA,"서울열린데이터광장")} (2023~2025), 전남광주통합특별시 시군별 현황 (2026.3.31)</p><p>전국 실태: ${src(MOLIT,"국토교통부 전세사기 피해 실태조사")} (2025.6.26)</p><p>보증사고: HUG ${src("https://www.data.go.kr/data/15134221/fileData.do","공공데이터")}를 정리한 ${src("https://www.apartsearcher.ai/jeonse-risk/%EC%84%9C%EC%9A%B8","apartsearcher")} (2026.8)</p><p>분쟁 유형: ${src("https://www.asiatime.co.kr/article/20261015500019","아시아타임즈")} 보도 국회 제출자료 (2022~2026.8), ${src("https://news.seoul.go.kr/citybuild/archives/529399","서울시")}</p><p>지도 경계: ${src("https://github.com/southkorea/seoul-maps","seoul-maps")}, ${src("https://github.com/southkorea/southkorea-maps","southkorea-maps")} (통계청 2013)</p><p>뉴스 사례: ${[...NEWS,...NAT].map(n=>src(n.u,n.s)).join(" · ")}</p><p>글꼴: Pretendard</p>`;

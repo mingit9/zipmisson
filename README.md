@@ -77,3 +77,6 @@ sounds/  pen.mp3 · highlighter.mp3 · stamp.mp3 · vibrate.mp3
 
 ## v17
 - seoul-map.html을 새 버전(출처 표기·도형 구분 추가)으로 교체
+
+## v18
+- seoul-map.html 교체(흐르는 띠 포함 버전)
