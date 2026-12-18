@@ -80,3 +80,12 @@ sounds/  pen.mp3 · highlighter.mp3 · stamp.mp3 · vibrate.mp3
 
 ## v18
 - seoul-map.html 교체(흐르는 띠 포함 버전)
+
+## v19
+- 크레딧 추가: UX미디어스튜디오 2026-2 구민희
+
+## v20
+- thumbnail.jpg(720x480) 추가, SEO 메타·크레딧 주석 추가
+
+## v21
+- 로딩 화면 크레딧 제거
